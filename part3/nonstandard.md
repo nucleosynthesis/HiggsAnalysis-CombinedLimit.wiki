@@ -321,8 +321,66 @@ Below is an example script which will produce a workspace based on a simplified 
 <details>
 <summary><b>Show example code</b></summary>
 
-{% codesnippet "https://github.com/nucleosynthesis/HiggsAnalysis-CombinedLimit/blob/master/doc/part3/makeRooMultiPdfWorkspace.C", language="c++" %}{% endcodesnippet %}
+void makeRooMultiPdfWorkspace(){
 
+   // Load the combine Library 
+   gSystem->Load("libHiggsAnalysisCombinedLimit.so");
+
+   // Open the dummy H->gg workspace 
+   TFile *f_hgg = TFile::Open("toyhgg_in.root");
+   RooWorkspace *w_hgg = (RooWorkspace*)f_hgg->Get("multipdf");
+
+   // The observable (CMS_hgg_mass in the workspace)
+   RooRealVar *mass =  w_hgg->var("CMS_hgg_mass");
+
+   // Get three of the functions inside, exponential, linear polynomial, power law
+   RooAbsPdf *pdf_exp = w_hgg->pdf("env_pdf_1_8TeV_exp1");
+   RooAbsPdf *pdf_pol = w_hgg->pdf("env_pdf_1_8TeV_bern2");
+   RooAbsPdf *pdf_pow = w_hgg->pdf("env_pdf_1_8TeV_pow1");
+
+
+   // Fit the functions to the data to set the "prefit" state (note this can and should be redone with combine when doing 
+   // bias studies as one typically throws toys from the "best-fit"
+   RooDataSet *data = (RooDataSet*)w_hgg->data("roohist_data_mass_cat1_toy1_cutrange__CMS_hgg_mass");
+   pdf_exp->fitTo(*data);  // index 0
+   pdf_pow->fitTo(*data); // index 1 
+   pdf_pol->fitTo(*data);   // index 2
+
+   // Make a plot (data is a toy dataset)
+   RooPlot *plot = mass->frame();   data->plotOn(plot);
+   pdf_exp->plotOn(plot,RooFit::LineColor(kGreen));
+   pdf_pol->plotOn(plot,RooFit::LineColor(kBlue));
+   pdf_pow->plotOn(plot,RooFit::LineColor(kRed));
+   plot->SetTitle("PDF fits to toy data");
+   plot->Draw();
+
+   // Make a RooCategory object. This will control which of the pdfs is "active"
+   RooCategory cat("pdf_index","Index of Pdf which is active");
+
+   // Make a RooMultiPdf object. The order of the pdfs will be the order of their index, ie for below 
+   // 0 == exponential
+   // 1 == linear function
+   // 2 == powerlaw
+   RooArgList mypdfs;
+   mypdfs.add(*pdf_exp);
+   mypdfs.add(*pdf_pol);
+   mypdfs.add(*pdf_pow);
+   
+   RooMultiPdf multipdf("roomultipdf","All Pdfs",cat,mypdfs);
+   
+   // As usual make an extended term for the background with _norm for freely floating yield
+   RooRealVar norm("roomultipdf_norm","Number of background events",0,10000);
+   
+   // Save to a new workspace
+   TFile *fout = new TFile("background_pdfs.root","RECREATE");
+   RooWorkspace wout("backgrounds","backgrounds");
+   wout.import(cat);
+   wout.import(norm);
+   wout.import(multipdf);
+   wout.Print();
+   wout.Write();
+
+}
 </details>
 
 
@@ -375,8 +433,104 @@ The following script is an example of its use which produces a 2D spline from a 
 <details>
 <summary><b>Show example code</b></summary>
 
-{% codesnippet "https://github.com/nucleosynthesis/HiggsAnalysis-CombinedLimit/blob/master/doc/part3/splinend.C", language="c++" %}{% endcodesnippet %}
+```c++
+void splinend(){
+   // library containing the RooSplineND 
+   gSystem->Load("libHiggsAnalysisCombinedLimit.so");
 
+   TTree *tree = new TTree("tree_vals","tree_vals");
+   float xb,yb,fb;
+
+   tree->Branch("f",&fb,"f/Float_t");
+   tree->Branch("x",&xb,"x/Float_t");
+   tree->Branch("y",&yb,"y/Float_t");
+   
+   TRandom3 *r = new TRandom3();
+   int nentries = 20; // just use a regular grid of 20x20
+
+   double xmin = -3.2;
+   double xmax = 3.2;
+   double ymin = -3.2;
+   double ymax = 3.2;
+
+   for (int n=0;n<nentries;n++){
+    for (int k=0;k<nentries;k++){
+
+      xb=xmin+n*((xmax-xmin)/nentries);
+      yb=ymin+k*((ymax-ymin)/nentries);
+      // Gaussian * cosine function radial in "F(x^2+y^2)"
+      double R = (xb*xb)+(yb*yb);
+      fb = 0.1*TMath::Exp(-1*(R)/9)*TMath::Cos(2.5*TMath::Sqrt(R));
+      tree->Fill();
+     }
+   }
+   
+   // 2D graph of points in tree
+   TGraph2D *p0 = new TGraph2D();
+   p0->SetMarkerSize(0.8);
+   p0->SetMarkerStyle(20);
+   
+   int c0=0;
+   for (int p=0;p<tree->GetEntries();p++){
+        tree->GetEntry(p);
+        p0->SetPoint(c0,xb,yb,fb);
+        c0++;
+        }
+
+
+   // ------------------------------ THIS IS WHERE WE BUILD THE SPLINE ------------------------ //
+   // Create 2 Real-vars, one for each of the parameters of the spline 
+   // The variables MUST be named the same as the corresponding branches in the tree
+   RooRealVar x("x","x",0.1,xmin,xmax); 
+   RooRealVar y("y","y",0.1,ymin,ymax);
+
+   
+   // And the spline - arguments are 
+   // Required ->   name, title, arglist of dependants, input tree, 
+   // Optional ->  function branch name, interpolation width (tunable parameter), rescale Axis bool, cutstring 
+   // The tunable parameter gives the radial basis a "width", over which the interpolation will be effectively taken 
+   
+   // the reascale Axis bool (if true) will first try to rescale the points so that they are of order 1 in range
+   // This can be helpful if for example one dimension is in much larger units than another.
+   
+   // The cutstring is just a ROOT string which can be used to apply cuts to the tree in case only a sub-set of the points should be used 
+   
+   RooArgList args(x,y);
+   RooSplineND *spline = new RooSplineND("spline","spline",args,tree,"f",1,true);
+      // ----------------------------------------------------------------------------------------- //
+   
+
+   //TGraph *gr = spline->getGraph("x",0.1); // Return 1D graph. Will be a slice of the spline for fixed y generated at steps of 0.1
+   
+   // Plot the 2D spline 
+   TGraph2D *gr = new TGraph2D();
+   int pt = 0;
+   for (double xx=xmin;xx<xmax;xx+=0.1){
+     for (double yy=xmin;yy<ymax;yy+=0.1){
+        x.setVal(xx);
+        y.setVal(yy);
+      gr->SetPoint(pt,xx,yy,spline.getVal());
+      pt++;
+     }
+   }
+
+   gr->SetTitle("");
+
+   gr->SetLineColor(1);
+   //p0->SetTitle("0.1 exp(-(x{^2}+y{^2})/9) #times Cos(2.5#sqrt{x^{2}+y^{2}})");
+   gr->Draw("surf");
+   gr->GetXaxis()->SetTitle("x");
+   gr->GetYaxis()->SetTitle("y");
+   p0->Draw("Pcolsame");
+
+   //p0->Draw("surfsame");
+   TLegend *leg = new TLegend(0.2,0.82,0.82,0.98);
+   leg->SetFillColor(0);
+   leg->AddEntry(p0,"0.1 exp(-(x{^2}+y{^2})/9) #times Cos(2.5#sqrt{x^{2}+y^{2}})","p");
+   leg->AddEntry(gr,"RooSplineND (N=2) interpolation","L");
+   leg->Draw();
+}
+```
 </details>
 
 Running the script will produce the following plot. The plot shows the sampled points and the spline produced from them.
@@ -398,8 +552,116 @@ copy the script below into a file called `examplews.C` and create the input work
 
 <details>
 <summary><b>Show example code</b></summary>
+```c++
+void examplews(){
+    // As usual, load the combine library to get access to the RooParametricHist
+    gSystem->Load("libHiggsAnalysisCombinedLimit.so");
 
-{% codesnippet "https://github.com/nucleosynthesis/HiggsAnalysis-CombinedLimit/blob/master/doc/part3/examplews.C",language="c++" %}{% endcodesnippet %}
+    // Output file and workspace
+    TFile *fOut = new TFile("param_ws.root","RECREATE");
+    RooWorkspace wspace("wspace","wspace");
+
+    // A search in a MET tail, define MET as our variable
+    RooRealVar met("met","E_{T}^{miss}",200,1000);
+    RooArgList vars(met);
+
+    // ---------------------------- SIGNAL REGION -------------------------------------------------------------------//
+    // Make a dataset, this will be just four bins in MET.
+    // its easiest to make this from a histogram. Set the contents to "somehting"
+    TH1F data_th1("data_obs_SR","Data observed in signal region",4,200,1000);
+    data_th1.SetBinContent(1,100);
+    data_th1.SetBinContent(2,50);
+    data_th1.SetBinContent(3,25);
+    data_th1.SetBinContent(4,10);
+    RooDataHist data_hist("data_obs_SR","Data observed",vars,&data_th1);
+    wspace.import(data_hist);
+
+    // In the signal region, our background process will be freely floating,
+    // Create one parameter per bin representing the yield. (note of course we can have multiple processes like this)
+    RooRealVar bin1("bkg_SR_bin1","Background yield in signal region, bin 1",100,0,500);
+    RooRealVar bin2("bkg_SR_bin2","Background yield in signal region, bin 2",50,0,500);
+    RooRealVar bin3("bkg_SR_bin3","Background yield in signal region, bin 3",25,0,500);
+    RooRealVar bin4("bkg_SR_bin4","Background yield in signal region, bin 4",10,0,500);
+    RooArgList bkg_SR_bins;
+    bkg_SR_bins.add(bin1);
+    bkg_SR_bins.add(bin2);
+    bkg_SR_bins.add(bin3);
+    bkg_SR_bins.add(bin4);
+
+    // Create a RooParametericHist which contains those yields, last argument is just for the binning,
+    // can use the data TH1 for that
+    RooParametricHist p_bkg("bkg_SR", "Background PDF in signal region",met,bkg_SR_bins,data_th1);
+    // Always include a _norm term which should be the sum of the yields (thats how combine likes to play with pdfs)
+    RooAddition p_bkg_norm("bkg_SR_norm","Total Number of events from background in signal region",bkg_SR_bins);
+
+    // Every signal region needs a signal
+    TH1F signal_th1("signal_SR","Signal expected in signal region",4,200,1000);
+    signal_th1.SetBinContent(1,1);
+    signal_th1.SetBinContent(2,2);
+    signal_th1.SetBinContent(3,3);
+    signal_th1.SetBinContent(4,8);
+    RooDataHist signal_hist("signal","Data observed",vars,&signal_th1);
+    wspace.import(signal_hist);
+
+    // -------------------------------------------------------------------------------------------------------------//
+    // ---------------------------- CONTROL REGION -----------------------------------------------------------------//
+    TH1F data_CRth1("data_obs_CR","Data observed in control region",4,200,1000);
+    data_CRth1.SetBinContent(1,200);
+    data_CRth1.SetBinContent(2,100);
+    data_CRth1.SetBinContent(3,50);
+    data_CRth1.SetBinContent(4,20);
+
+    RooDataHist data_CRhist("data_obs_CR","Data observed",vars,&data_CRth1);
+    wspace.import(data_CRhist);
+
+    // This time, the background process will be dependent on the yields of the background in the signal region.
+    // The transfer factor TF must account for acceptance/efficiency etc differences in the signal to control
+    // In this example lets assume the control region is populated by the same process decaying to clean daughters with 2xBR
+    // compared to the signal region
+
+    // NB You could have a different transfer factor for each bin represented by a completely different RooRealVar
+
+    // We can imagine that the transfer factor could be associated with some uncertainty - lets say a 1% uncertainty due to efficiency and 2% due to acceptance.
+    // We need to make these nuisance parameters ourselves and give them a nominal value of 0
+
+
+    RooRealVar efficiency("efficiency", "efficiency nuisance parameter",0);
+    RooRealVar acceptance("acceptance", "acceptance nuisance parameter",0);
+
+    // We would need to make the transfer factor a function of those too. Here we've assumed Log-normal effects (i.e the same as putting lnN in the CR datacard)
+    // but note that we could use any function which could be used to parameterise the effect - eg if the systematic is due to some alternate template, we could
+    // use polynomials for example.
+
+
+    RooFormulaVar TF("TF","Trasnfer factor","2*TMath::Power(1.01,@0)*TMath::Power(1.02,@1)",RooArgList(efficiency,acceptance) );
+
+    // Finally, we need to make each bin of the background in the control region a function of the background in the signal and the transfer factor
+    // N_CR = N_SR x TF
+
+    RooFormulaVar CRbin1("bkg_CR_bin1","Background yield in control region, bin 1","@0*@1",RooArgList(TF,bin1));
+    RooFormulaVar CRbin2("bkg_CR_bin2","Background yield in control region, bin 2","@0*@1",RooArgList(TF,bin2));
+    RooFormulaVar CRbin3("bkg_CR_bin3","Background yield in control region, bin 3","@0*@1",RooArgList(TF,bin3));
+    RooFormulaVar CRbin4("bkg_CR_bin4","Background yield in control region, bin 4","@0*@1",RooArgList(TF,bin4));
+
+    RooArgList bkg_CR_bins;
+    bkg_CR_bins.add(CRbin1);
+    bkg_CR_bins.add(CRbin2);
+    bkg_CR_bins.add(CRbin3);
+    bkg_CR_bins.add(CRbin4);
+    RooParametricHist p_CRbkg("bkg_CR", "Background PDF in control region",met,bkg_CR_bins,data_th1);
+    RooAddition p_CRbkg_norm("bkg_CR_norm","Total Number of events from background in control region",bkg_CR_bins);
+    // -------------------------------------------------------------------------------------------------------------//
+
+    // import the pdfs
+    wspace.import(p_bkg);
+    wspace.import(p_bkg_norm,RooFit::RecycleConflictNodes());
+    wspace.import(p_CRbkg);
+    wspace.import(p_CRbkg_norm,RooFit::RecycleConflictNodes());
+    fOut->cd();
+    wspace.Write();
+
+}
+```
 
 </details>
 
