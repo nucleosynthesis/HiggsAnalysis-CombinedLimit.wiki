@@ -471,7 +471,7 @@ For complicated analyses or cases in which multiple datacards are needed (e.g. o
 <details>
 <summary><b>Show python script</b></summary>
 
-{% codesnippet "https://github.com/nucleosynthesis/HiggsAnalysis-CombinedLimit/blob/master/doc//part2/runcard.py", language="python" %}{% endcodesnippet %}
+https://github.com/nucleosynthesis/HiggsAnalysis-CombinedLimit/blob/54971df191acab1c41c7e46f7d4d08f1922cd129/doc/part2/runcard.py#L1-L54
 
 </details>
 
