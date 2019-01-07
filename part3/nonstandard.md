@@ -739,7 +739,8 @@ Below are datacards (for signal and control regions) which can be used in conjun
 
 <details>
 <summary>signal.txt</summary>
-<pre><code>
+
+```
 Signal Region Datacard -- signal category
 
 imax * number of bins
@@ -770,12 +771,13 @@ bkg_SR_bin1  flatParam
 bkg_SR_bin2  flatParam 
 bkg_SR_bin3  flatParam 
 bkg_SR_bin4  flatParam 
-</code></pre>
+```
 </details>
 
 <details>
 <summary>control.txt</summary>
-<pre><code>
+
+```
 Control Region Datacard -- control category
 
 imax * number of bins
@@ -800,7 +802,7 @@ rate               1
 
 efficiency param 0 1
 acceptance param 0 1
-</code></pre>
+```
 </details>
 
 Note that for the control region, our nuisance parameters appear as `param` types so that combine will correctly constrain them.  
