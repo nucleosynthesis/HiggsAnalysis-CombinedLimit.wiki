@@ -12,10 +12,10 @@ The code can be checked out from GIT and compiled on top of a CMSSW release that
 
 # Table of Contents
 
-* [**Getting started**](part1/README.md)   
-  * [For Users](part1/README.md#for-end-users-that-dont-need-to-commit-or-do-any-development)
-  * [For Developers](part1/README.md#for-developers)
-  * [Combine Tool](part1/README.md#combine-tool)
+* [**Getting started**](gettingstarted.md)   
+  * [For Users](gettingstarted.md#for-end-users-that-dont-need-to-commit-or-do-any-development)
+  * [For Developers](gettingstarted.md#for-developers)
+  * [Combine Tool](gettingstarted.md#combine-tool)
 * [**Setting up the analysis**](part2/README.md)
   * [Preparing the datacard](part2/settinguptheanalysis.md#preparing-the-datacard)
     * [Counting experiment](part2/settinguptheanalysis.md#a-simple-counting-experiment)
