@@ -250,14 +250,15 @@ A plot summarising the nuisance parameter values and impacts can be made with `p
 
     plotImpacts.py -i impacts.json -o impacts
 
-The first page of the output is shown below. The direction of the +1σ and -1σ impacts (i.e. when the NP is moved to its +1σ or -1σ values) on the POI indicates whether the parameter is correlated or anti-correlated with it. 
-
+The first page of the output is shown below. 
 
 <details>
 <summary><b>Show impacts plot</b> </summary>
 <img src="https://github.com/nucleosynthesis/HiggsAnalysis-CombinedLimit/blob/master/doc/part3/images/impacts.png"/>
 
 </details>
+
+The direction of the +1σ and -1σ impacts (i.e. when the NP is moved to its +1σ or -1σ values) on the POI indicates whether the parameter is correlated or anti-correlated with it. 
 
 >**[warning]** 
 >The plot also shows the *best fit* value of the POI at the top and its uncertainty. You may wish to allow the range to go -ve (i.e using `--setPhysicsModelParameterRanges` or `--rMin`) to avoid getting one-sided impacts!
