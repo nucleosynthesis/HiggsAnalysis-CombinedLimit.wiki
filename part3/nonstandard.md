@@ -554,6 +554,7 @@ copy the script below into a file called `examplews.C` and create the input work
 
 <details>
 <summary><b>Show example code</b></summary>
+
 ```c++
 void examplews(){
     // As usual, load the combine library to get access to the RooParametricHist
@@ -664,7 +665,6 @@ void examplews(){
 
 }
 ```
-
 </details>
 
 Lets go through what the script is doing. First, the observable for the search is the missing energy so we create a parameter to represent that.
