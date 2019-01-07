@@ -320,7 +320,7 @@ Below is an example script which will produce a workspace based on a simplified 
 
 <details>
 <summary><b>Show example code</b></summary>
-
+```c++
 void makeRooMultiPdfWorkspace(){
 
    // Load the combine Library 
@@ -381,6 +381,7 @@ void makeRooMultiPdfWorkspace(){
    wout.Write();
 
 }
+```
 </details>
 
 
