@@ -45,13 +45,13 @@ If we run `text2workspace.py` on this datacard and take a look at the workspace 
 
 From these objects, the necessary pdf has been constructed (named `model_s`). For this counting experiment we will expect a simple pdf of the form 
 
-[ 
+$ 
 p(n_{\mathrm{obs}}| r,\delta_{S},\delta_{B})\propto 
 \dfrac{[r\cdot n_{S}(\delta_{S})+n_{B}(\delta_{B})]^{n_{\mathrm{obs}}} }
 {n_{\mathrm{obs}}!}e^{-[r\cdot n_{S}(\delta_{S})+n_{B}(\delta_{B})]}
 \cdot e^{\frac{1}{2}(\delta_{S}- \delta_{S}^{\mathrm{In}})^{2}}
 \cdot e^{\frac{1}{2}(\delta_{B}- \delta_{B}^{\mathrm{In}})^{2}}
-\]
+$
 
 where the expected signal and background rates are expressed as functions of the nuisance parameters, 
 
@@ -220,11 +220,11 @@ The two processes (S and S_ALT) will get different scaling parameters. The LEP-s
 
 Since there are no such things as negative probability distribution functions, the recommended way to implement this is to start from the expression for the individual amplitudes and the parameter of interest $k$, 
 
-[
+$
 \mathrm{Yield} = (k * A_{s} + A_{b})^2
 = k^2 * A_{s}^2 + k * 2 A_{s} A_{b} + A_{b}^2 
 = \mu * S + \sqrt{\mu} * I + B
-\]
+$
 
 where
 
