@@ -254,7 +254,6 @@ The first page of the output is shown below. The direction of the +1σ and -1σ 
 
 <details>
 <summary><b>Show impacts plot</b></summary>
-
 <img src="https://github.com/nucleosynthesis/HiggsAnalysis-CombinedLimit/blob/master/doc/part3/images/impacts.png"/>
 
 </details>
