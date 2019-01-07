@@ -253,7 +253,7 @@ A plot summarising the nuisance parameter values and impacts can be made with `p
 The first page of the output is shown below. 
 
 <details>
-<summary><b>Show impacts plot</b> </summary>
+<summary><b>Show impacts</b> </summary>
 <img src="https://github.com/nucleosynthesis/HiggsAnalysis-CombinedLimit/blob/master/doc/part3/images/impacts.png"/>
 
 </details>
