@@ -45,18 +45,19 @@ If we run `text2workspace.py` on this datacard and take a look at the workspace 
 
 From these objects, the necessary pdf has been constructed (named `model_s`). For this counting experiment we will expect a simple pdf of the form 
 
-$$ p(n_{\mathrm{obs}}| r,\delta_{S},\delta_{B})\propto 
+[ 
+p(n_{\mathrm{obs}}| r,\delta_{S},\delta_{B})\propto 
 \dfrac{[r\cdot n_{S}(\delta_{S})+n_{B}(\delta_{B})]^{n_{\mathrm{obs}}} }
 {n_{\mathrm{obs}}!}e^{-[r\cdot n_{S}(\delta_{S})+n_{B}(\delta_{B})]}
 \cdot e^{\frac{1}{2}(\delta_{S}- \delta_{S}^{\mathrm{In}})^{2}}
 \cdot e^{\frac{1}{2}(\delta_{B}- \delta_{B}^{\mathrm{In}})^{2}}
-$$
+\]
 
 where the expected signal and background rates are expressed as functions of the nuisance parameters, 
 
-$$n_{S}(\delta_{S}) = 4.76(1+0.2)^{\delta_{S}}~$$ and $$~n_{B}(\delta_{B}) = 1.47(1+0.5)^{\delta_{B}}$$  
+$n_{S}(\delta_{S}) = 4.76(1+0.2)^{\delta_{S}}~$ and $~n_{B}(\delta_{B}) = 1.47(1+0.5)^{\delta_{B}}$  
 
-The first term represents the usual Poisson expression for observing $$n_{\mathrm{obs}}$$ events while the second two are the Gaussian constraint terms for the nuisance parameters. In this case $${\delta^{\mathrm{In}}_S}={\delta^{\mathrm{In}}_B}=0$$, and the widths of both Gaussians are 1.
+The first term represents the usual Poisson expression for observing $n_{\mathrm{obs}}$ events while the second two are the Gaussian constraint terms for the nuisance parameters. In this case ${\delta^{\mathrm{In}}_S}={\delta^{\mathrm{In}}_B}=0$, and the widths of both Gaussians are 1.
 
 A combination of counting experiments (or a binned shape datacard) will look like a product of pdfs of this kind. For a parametric/unbinned analyses, the pdf for each process in each channel is provided instead of the using the Poisson terms and a product is over the bin counts/events. 
 
@@ -217,19 +218,21 @@ The two processes (S and S_ALT) will get different scaling parameters. The LEP-s
 
 ### Interference
 
-Since there are no such things as negative probability distribution functions, the recommended way to implement this is to start from the expression for the individual amplitudes and the parameter of interest $$k$$, 
+Since there are no such things as negative probability distribution functions, the recommended way to implement this is to start from the expression for the individual amplitudes and the parameter of interest $k$, 
 
-$$\mathrm{Yield} = (k * A_{s} + A_{b})^2
+[
+\mathrm{Yield} = (k * A_{s} + A_{b})^2
 = k^2 * A_{s}^2 + k * 2 A_{s} A_{b} + A_{b}^2 
-= \mu * S + \sqrt{\mu} * I + B$$
+= \mu * S + \sqrt{\mu} * I + B
+\]
 
 where
 
-$$\mu = k^2, ~S = A_{s}^2,~B = Ab^2$$ and $$ S+B+I = (As + Ab)^2$$.
+$\mu = k^2, ~S = A_{s}^2,~B = Ab^2$ and $ S+B+I = (As + Ab)^2$.
 
 With some algebra you can work out that,
 
-$$\mathrm{Yield} = \sqrt{\mu} * \left[S+B+I\right] + (\mu-\sqrt{\mu}) * \left[S\right] + (1-\sqrt{\mu}) * \left[B\right]$$
+$\mathrm{Yield} = \sqrt{\mu} * \left[S+B+I\right] + (\mu-\sqrt{\mu}) * \left[S\right] + (1-\sqrt{\mu}) * \left[B\right]$
 
 where square brackets represent the input (histograms as `TH1` or `RooDataHists`) that one needs to provide.
 
