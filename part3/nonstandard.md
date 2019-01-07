@@ -321,7 +321,7 @@ Below is an example script which will produce a workspace based on a simplified 
 <details>
 <summary><b>Show example code</b></summary>
 
-{% codesnippet "./part3/makeRooMultiPdfWorkspace.C", language="c++" %}{% endcodesnippet %}
+{% codesnippet "https://github.com/nucleosynthesis/HiggsAnalysis-CombinedLimit/blob/master/doc/part3/makeRooMultiPdfWorkspace.C", language="c++" %}{% endcodesnippet %}
 
 </details>
 
@@ -375,7 +375,7 @@ The following script is an example of its use which produces a 2D spline from a 
 <details>
 <summary><b>Show example code</b></summary>
 
-{% codesnippet "./part3/splinend.C", language="c++" %}{% endcodesnippet %}
+{% codesnippet "https://github.com/nucleosynthesis/HiggsAnalysis-CombinedLimit/blob/master/doc/part3/splinend.C", language="c++" %}{% endcodesnippet %}
 
 </details>
 
@@ -399,7 +399,7 @@ copy the script below into a file called `examplews.C` and create the input work
 <details>
 <summary><b>Show example code</b></summary>
 
-{% codesnippet "./part3/examplews.C",language="c++" %}{% endcodesnippet %}
+{% codesnippet "https://github.com/nucleosynthesis/HiggsAnalysis-CombinedLimit/blob/master/doc/part3/examplews.C",language="c++" %}{% endcodesnippet %}
 
 </details>
 
