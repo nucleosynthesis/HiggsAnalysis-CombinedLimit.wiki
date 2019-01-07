@@ -64,7 +64,7 @@ In the example, there are 5 uncertainties:
 
 -   the first uncertainty affects the signal by 11%, and affects the **`ggWW`** process by 11%
 -   the second uncertainty affects the signal by 16% leaving the backgrounds unaffected
--   the third line specifies that the **`qqWW`** background comes from a sideband with 4 observed events and an extrapolation factor of 0.16; the resulting uncertainty on the expected yield is $$1/\sqrt{4+1}$$ = 45%
+-   the third line specifies that the **`qqWW`** background comes from a sideband with 4 observed events and an extrapolation factor of 0.16; the resulting uncertainty on the expected yield is $1/\sqrt{4+1}$ = 45%
 -   the fourth uncertainty does not affect the signal, affects the **`ggWW`** background by 50%, leaving the other backgrounds unaffected
 -   the last uncertainty does not affect the signal, affects by 30% the **`others`** backgrounds, leaving the rest of the backgrounds unaffected
 
@@ -280,14 +280,14 @@ Another solution (currently implemented for 1-dimensional histograms only) is to
 
 Note that this pdf class now allows parameters that are themselves **RooAbsReal** objects (i.e. functions of other variables). The integrals are handled internally by calling the underlying pdf’s `createIntegral()` method with named ranges created for each of the bins. This means that if the analytical integrals for the underlying pdf are available, they will be used.
 
-The constructor for this class requires a **RooAbsReal** (eg any **RooAbsPdf**)along with a list of **RooRealVars** (the parameters, excluding the observable $$x$$),
+The constructor for this class requires a **RooAbsReal** (eg any **RooAbsPdf**)along with a list of **RooRealVars** (the parameters, excluding the observable $x$),
 
 ```c++
 RooParametricShapeBinPdf(const char *name, const char *title,  RooAbsReal& _pdf, RooAbsReal& _x, RooArgList& _pars, const TH1 &_shape )
 ```
 
-Below is a comparison of a fit to a binned dataset containing 1000 events with one observable $$x\varepsilon \left[0,100\right] $$. The fit function is
-a **RooExponential** of the form $$e^{xp}$$.
+Below is a comparison of a fit to a binned dataset containing 1000 events with one observable $x\varepsilon \left[0,100\right] $. The fit function is
+a **RooExponential** of the form $e^{xp}$.
 
 <details>
 <summary> <b>Show Comparison</b> </summary>
