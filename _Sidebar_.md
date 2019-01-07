@@ -3,7 +3,7 @@
   * [For Users](gettingstarted#for-end-users-that-dont-need-to-commit-or-do-any-development)
   * [For Developers](gettingstarted#for-developers)
   * [Combine Tool](gettingstarted#combine-tool)
-* [**Setting up the analysis**](settinguptheanalysis/g)
+* [**Setting up the analysis**](settinguptheanalysis)
   * [Preparing the datacard](settinguptheanalysis#preparing-the-datacard)
     * [Counting experiment](settinguptheanalysis#a-simple-counting-experiment)
     * [Shape Analysis](settinguptheanalysis#shape-analysis)
