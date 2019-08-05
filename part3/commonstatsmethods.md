@@ -290,6 +290,7 @@ The option `--proposal` controls the way new points are proposed to fill in the 
 
 If you believe there's something going wrong, e.g. if your chain remains stuck after accepting only a few events, the option `--debugProposal` can be used to have a printout of the first *N* proposed points to see what's going on (e.g. if you have some region of the phase space with probability zero, the **gaus** and **fit** proposal can get stuck there forever)
 
+</details>
 
 ### Computing the expected bayesian limit 
 
