@@ -328,6 +328,7 @@ bayesPosterior2D("bayes2D","Posterior PDF")
 
 </details>
 
+</details>
 
 ## Computing Limits with toys
 
